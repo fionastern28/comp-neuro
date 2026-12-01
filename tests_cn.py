@@ -57,17 +57,11 @@ for run in range(nRuns):
 
     sim.create(netParams=npmod.netParams, simConfig=cfg)
     apply_syn_caps(sim, cfg)
-
-    pv = next(c for c in sim.net.cells if c.tags.get('pop') == 'PV')
-    amp_vecs  = [h.Vector().record(sm['hObj']._ref_i) for sm in pv.secs['soma']['synMechs'] if sm['label'] == 'AMPA']
-    nmda_vecs = [h.Vector().record(sm['hObj']._ref_i) for sm in pv.secs['soma']['synMechs'] if sm['label'] == 'NMDA']
+    dyn = next(c for c in sim.net.cells if c.tags.get('pop') == 'DYN')
+    print([(sm['label'], sm['loc']) for sm in dyn.secs['soma']['synMechs']])
+    print(apply_syn_caps(sim, cfg))   # look at n_synapses / n_fibers for DYN
 
     sim.simulate()
-
-    i_ampa = np.sum([np.array(v) for v in amp_vecs], axis=0)
-    i_nmda = np.sum([np.array(v) for v in nmda_vecs], axis=0)
-    print("mean AMPA / NMDA current (nA):", i_ampa.mean(), i_nmda.mean())
-
 
     sim.analyze()
 

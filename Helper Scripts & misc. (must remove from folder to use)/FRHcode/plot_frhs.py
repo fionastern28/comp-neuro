@@ -62,7 +62,7 @@ Examples
         --autoscale --out medlock_vs_cn_frh.png
 
          python3 plot_frhs.py --no-baseline \
-    --trials /Users/fstern/Desktop/comp-neuro/data/run*.json --trials-label medlock \
+    --trials /Users/fstern/Desktop/SDHmodel/data/run*.json --trials-label medlock \
         --autoscale --out medlock_vs_cn_frh.png
 
 ### LAPTOP - TIME WINDOW
