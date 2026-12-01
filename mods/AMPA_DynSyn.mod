@@ -71,9 +71,6 @@ INITIAL{
 BREAKPOINT {
 	SOLVE state METHOD cnexp
 	g = B-A
-	if (g > cap) {
-		g = cap
-	}
 	i = g*(v-e)
 }
 
