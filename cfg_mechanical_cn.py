@@ -31,13 +31,16 @@ PV_PKC_SCALE = 0.022#0.024 #0.03  #  PV -> PKC synaptic weights
 
 SYN_CAP_EX = 0.29       # nA, max allowed inward (excitatory) AMPA+NMDA current on PV cells
 SYN_CAP_IN = 0.042      # nA, max allowed inward (excitatory) AMPA+NMDA current on PV cells
+SYN_CAP_PV = 0.013
+SYN_CAP_DYN = 0.052
 
-C_NK1_SCALE = 1.3
 
-C_DYN_SCALE = .0016
-AB_DYN_SCALE = .2
-C_SOM_SCALE = 5
-DYN_SOM_SCALE = 1
+C_NK1_SCALE = .73
+
+C_DYN_SCALE = .0014
+AB_DYN_SCALE = 1
+C_SOM_SCALE = 1.45
+DYN_SOM_SCALE = 16
 # SYNAPTIC WEIGHT
 
 ## new c -> PKC connection weights
@@ -73,19 +76,23 @@ cfg.recordTraces['v_soma'] = {'sec': 'soma', 'loc': 0.5, 'var': 'v'}
 cfg.excCapEX = SYN_CAP_EX  # nA, max allowed inward (excitatory) AMPA+NMDA current on PV cells
 cfg.excCapIN = SYN_CAP_IN  # nA, max allowed inward (excitatory) AMPA+NMDA current on PV cells
 
+cfg.excCapPV  = SYN_CAP_PV
+cfg.excCapDYN = SYN_CAP_DYN
+
 # IMPOSES LIMIT ON INDIVIDUAL SYNPATIC CONDUCTANCES
 # postsynaptic pop -> source prefix -> mod -> total cap per neuron (umho)
+
 cfg.synCaps = {
-    'PKC': {'Ab':    {'AMPA_DynSyn': 0.02},
-            'C_PEP': {'AMPA_DynSyn': 0.032}},
-    'DYN': {'Ab':    {'AMPA_DynSyn': 0.01},
-            'C_PEP': {'AMPA_DynSyn': 0.016}},
-    'PV':  {'Ab':    {'AMPA_DynSyn': 0.015}},
-    # populations not listed are left uncapped
+    'PV':  {'Ab':    {'AMPA_DynSyn': 0.007 * .5, 'NMDA_DynSyn': .3 * 1.5}},
+   # 'PKC': {'Ab':    {'AMPA_DynSyn': 0.006, 'NMDA_DynSyn': 0.006},
+     #       'C_PEP': {'AMPA_DynSyn': 0.006, 'NMDA_DynSyn': 0.006}},
+    #'SOM': {'C_PEP': {'AMPA_DynSyn': 0.006, 'NMDA_DynSyn': 0.006}},
+    #'DYN': {'Ab':    {'AMPA_DynSyn': .00105},
+    #        'C_PEP': {'AMPA_DynSyn': .00095}},   # DYN gets no NMDA connections in netParams
 }
 
-#cfg.recordTraces['exc_itotal'] = {'sec':'soma', 'loc':0.5, 'pointp':'ExcCap', 'var':'itotal'}
-#cfg.recordTraces['exc_icorrect'] = {'sec':'soma', 'loc':0.5, 'pointp':'ExcCap', 'var':'icorrect'}
+cfg.recordTraces['exc_itotal'] = {'sec':'soma', 'loc':0.5, 'pointp':'ExcCap', 'var':'itotal'}
+cfg.recordTraces['exc_icorrect'] = {'sec':'soma', 'loc':0.5, 'pointp':'ExcCap', 'var':'icorrect'}
 #cfg.recordTraces['i_NMDA'] = {'sec':'soma', 'loc':0.5, 'synMech':'NMDA', 'var':'i'}
 cfg.recordTraces['g_AMPA'] = {'sec': 'soma', 'loc': 0.5, 'synMech': 'AMPA', 'var': 'g'}
 cfg.recordTraces['g_NMDA'] = {'sec': 'soma', 'loc': 0.5, 'synMech': 'NMDA', 'var': 'g'}
@@ -104,5 +111,5 @@ cfg.analysis['plotRaster'] = {'include': ['all'], 'timeRange': [0, cfg.duration]
 #cfg.analysis['plotConn'] = {'includePre': ['all'], 'includePost': ['all'], 'feature': 'weight','logPlot': True, 'saveFig': True, 'showFig': True}
 # cfg.analysis['plotSpikeHist'] = {'include': ['eachPop'], 'timeRange': [0,cfg.duration], 'spikeHistBin': 5, 'saveFig': True, 'showFig': False}
 #cfg.analysis['plotSpikeStats'] = {'include': ['eachPop'], 'timeRange': [0,cfg.duration], 'saveFig': True, 'showFig': False}
-cfg.analysis['plotTraces'] = {'include': [36], 'timeRange': [0, cfg.duration], 'saveFig': True, 'showFig': False}
+cfg.analysis['plotTraces'] = {'include': [12], 'timeRange': [0, cfg.duration], 'saveFig': True, 'showFig': False}
 #cfg.analysis['plot2Dnet'] = True 

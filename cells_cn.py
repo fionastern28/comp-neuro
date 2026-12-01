@@ -3,6 +3,7 @@ holds cell templates
 '''
 
 from neuron import h
+import copy
 
 
 EXdelayedRule  = {
@@ -42,6 +43,12 @@ INcellRule  = {
                              'pas': {'g': 0.0008, 'e': -70.0}}, # 0.00065
                     }
                    }}
+
+#PV cells are a type of IN cells and have the same parameters
+# they have their own dictionary so that it is easier to place a separate current cap (or no cap)
+# on PV cells even if other IN cells have a current cap
+PVcellRule = copy.deepcopy(INcellRule)
+PVcellRule['conds'] = {'cellType': 'PV_IN'}
 
 PROcellRule = {
  'conds': {},

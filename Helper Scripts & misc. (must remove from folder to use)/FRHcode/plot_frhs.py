@@ -52,13 +52,17 @@ Examples
     --autoscale --out medlock_vs_cn_frh.png
 
     #TESTING FULL MODEL COMPARISONS
-            python3 plot_frhs.py --no-baseline \
+python3 plot_frhs.py --no-baseline \
     --trials /Users/fstern/Desktop/SDHmodel/data/run*.json --trials-label medlock \
-    --trials2 /Users/fstern/Desktop/comp-neuro/data/Circuit_Trial_run*.json --trials2-label 1-compartment \
+    --trials2 /Users/fstern/Desktop/comp-neuro/data/run*.json --trials2-label 1-Compartment \
     --autoscale --out medlock_vs_cn_frh.png
 
-                python3 plot_frhs.py --no-baseline \
-    --trials /Users/fstern/Desktop/SDHmodel/data/run*.json --trials-label medlock \
+python3 plot_frhs.py --no-baseline \
+    --trials /Users/fstern/Desktop/comp-neuro/data/run*.json --trials-label 1-comp \
+        --autoscale --out medlock_vs_cn_frh.png
+
+python3 plot_frhs.py --no-baseline \
+    --trials /Users/fstern/Desktop/SDHmodel/data/run*.json --trials-label 1-comp \
         --autoscale --out medlock_vs_cn_frh.png
 
 ### LAPTOP - TIME WINDOW
@@ -127,7 +131,8 @@ POP_ORDER = ['Ab_SAI', 'Ab_SAII', 'Ad', 'C_PEP', 'C_NP', 'PKC', 'VGLUT3', 'PV',
 # Some sim configs (e.g. Circuit_Trial_*) never split Ab into SAI/SAII and
 # just have a single 'Ab' population. Colour-lookup only: reuse Ab_SAI's row
 # so POP_ORDER/colormap indices for every other population stay unshifted.
-COLOR_ALIAS = {'Ab': 'Ab_SAI'}
+COLOR_ALIAS = {'Ab': 'Ab_SAI', 'Ab_PV': 'Ab_SAI', 'Ab_DYN': 'Ab_SAI', 'Ab_PKC':'Ab_SAI',
+               'C_PEP_DYN': 'C_PEP', 'C_PEP_SOM': 'C_PEP', 'C_PEP_NK1': 'C_PEP'}
 
 # (display label, constituent populations, subplot index)
 # Mirrors ReCellNum / NewAffNames in FiringRateHist.m: only Abeta is merged;
@@ -157,7 +162,8 @@ SUBPLOT_YTICK  = [[0, 25, 50], [0, 50, 100, 150], [0, 25, 50, 75], [0, 25, 50]]
 # Fallback population set for a group, tried per-run when the group's normal
 # pops (above) aren't all present. E.g. some sim configs never split Ab into
 # SAI/SAII and just save a single 'Ab' population.
-GROUP_ALT_POPS = {'AB': ['Ab']}
+GROUP_ALT_POPS = {'AB': ['Ab', 'Ab_PV', 'Ab_DYN', 'Ab_PKC'],
+                  'C,TRPV1': ['C_PEP_DYN', 'C_PEP_SOM', 'C_PEP_NK1']}
 
 # Groups whose spikes are summed across all cells into one combined spike
 # train (as a downstream synapse would receive them), smoothed once, and
@@ -173,8 +179,10 @@ def resolve_pops(name, pops, have):
     if all(p in have for p in pops):
         return pops
     alt = GROUP_ALT_POPS.get(name)
-    if alt and all(p in have for p in alt):
-        return alt
+    if alt:
+        present = [p for p in alt if p in have]
+        if present:
+            return present
     return None
 
 # ------------------------------------------------------------------ loading --

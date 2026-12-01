@@ -21,7 +21,7 @@ NUM_AB = 4 # number of ab fibers to use in the model
 RATE_INCREASE = False # if true, use the 1.5x rate increase for medlock input
 
 # for pain inhibition
-NUM_C_FIBERS = 16
+NUM_C_FIBERS = 32
 NUM_AB_PULSE = 4
 AB_FIBER_RATE = 30
 C_FIBER_RATE = 10
@@ -101,12 +101,18 @@ netParams.cellParams['INcellRule'] = cells_cn.INcellRule
 netParams.cellParams['INcellRule']['secs']['soma'].setdefault('pointps', {})
 netParams.cellParams['INcellRule']['secs']['soma']['pointps']['ExcCap'] = {
     'mod': 'ExcCap',
-    'cap': cfg.excCapIN
+    'cap': cfg.excCapDYN
 }
+
+netParams.cellParams['PVcellRule'] = cells_cn.PVcellRule
+netParams.cellParams['PVcellRule']['secs']['soma'].setdefault('pointps', {})
+netParams.cellParams['PVcellRule']['secs']['soma']['pointps']['ExcCap'] = {
+    'mod': 'ExcCap',
+    'cap': cfg.excCapPV
+}
+
 cells_cn.PROcellRule['conds'] = {'cellType': 'PRO'}
 netParams.cellParams['NK1Rule'] = cells_cn.PROcellRule
-
-spkt_C = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cfg.duration, seed_base= None)
 
 
 spkt_C_pulse = []
@@ -124,18 +130,27 @@ spkt_Ab_30 = make_poisson_pop(rate=AB_FIBER_RATE, n_cells=_nAb, t_start=1000, t_
 #netParams.popParams['Ab'] = {'cellModel': 'VecStim', 'numCells': _nAb, 'spkTimes': spkt_Ab_pulse_PKC}
 
 
-spkt_Ab = make_poisson_pop(rate=500, n_cells=10, t_start=0, t_stop=cfg.duration, seed_base=_seed*30)
-spkt_Ab_PV = make_poisson_pop(rate=500, n_cells=10, t_start=0, t_stop=cfg.duration, seed_base=_seed*31)
+spkt_Ab_PKC = make_poisson_pop(rate=500, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*30)
+spkt_Ab_PV = make_poisson_pop(rate=500, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*31)
+spkt_Ab_DYN = make_poisson_pop(rate=500, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*32)
+
+spkt_C_DYN = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cfg.duration, seed_base= _seed*101)
+spkt_C_SOM = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cfg.duration, seed_base= _seed*102)
+spkt_C_NK1 = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cfg.duration, seed_base= _seed*103)
 
 
-netParams.popParams['Ab'] = {'cellModel': 'VecStim', 'numCells': 4, 'spkTimes': spkt_Ab}
-netParams.popParams['Ab_PV'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_Ab_PV}
-netParams.popParams['C_PEP'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C}
-#netParams.popParams['C_PEP'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_pulse}
-#netParams.popParams['PV'] = {'cellType': 'IN', 'numCells': 1} # PV+ neurons (inhibitory)
+#netParams.popParams['Ab_PKC'] = {'cellModel': 'VecStim', 'numCells': 4, 'spkTimes': spkt_Ab_PKC}
+#netParams.popParams['Ab_PV'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_Ab_PV}
+#netParams.popParams['Ab_DYN'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_Ab_DYN}
+netParams.popParams['C_PEP_DYN'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_DYN}
+netParams.popParams['C_PEP_SOM'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_SOM}
+netParams.popParams['C_PEP_NK1'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_NK1}
+
+#netParams.popParams['PV'] = {'cellType': 'PV_IN', 'numCells': 1} # PV+ neurons (inhibitory)
 #netParams.popParams['PKC'] = {'cellType': 'EXdl', 'numCells': 1}
-#netParams.popParams['NK1'] = {'cellType': 'PRO', 'numCells': 1} # NK1+ neurons (projection)
-netParams.popParams['DYN'] = {'cellType': 'IN', 'numCells': 1} # Central/DYN+ neurons (inhibitory)
+netParams.popParams['NK1'] = {'cellType': 'PRO', 'numCells': 1} # NK1+ neurons (projection)
+#netParams.popParams['DYN'] = {'cellType': 'IN', 'numCells': 1} # Central/DYN+ neurons (inhibitory)
+#netParams.popParams['SOM'] = {'cellType': 'EXdl', 'numCells': 1}
 
 
 
@@ -173,7 +188,7 @@ netParams.connParams['Ab_NMDA->PV'] = {
 
 netParams.connParams['Ab_AMPA->PKC'] = {
     'oneSynPerNetcon': True,
-    'preConds': {'popLabel': 'Ab'},
+    'preConds': {'popLabel': 'Ab_PKC'},
     'postConds': {'popLabel': 'PKC'},
     'weight': cfg.Ab_EX_AMPA,
     'sec': 'soma',
@@ -184,7 +199,7 @@ netParams.connParams['Ab_AMPA->PKC'] = {
 
 netParams.connParams['Ab_NMDA->PKC'] = {
     'oneSynPerNetcon': True,
-    'preConds': {'popLabel': 'Ab'},
+    'preConds': {'popLabel': 'Ab_PKC'},
     'postConds': {'popLabel': 'PKC'},
     'weight': cfg.Ab_EX_NMDA,
     'sec': 'soma',
@@ -244,7 +259,7 @@ netParams.connParams['C_PEP_NMDA->PKC'] = {
 
 netParams.connParams['C_PEP_AMPA->NK1'] = {
     'oneSynPerNetcon': True,
-    'preConds': {'popLabel': 'C_PEP'}, 
+    'preConds': {'popLabel': 'C_PEP_NK1'}, 
     'postConds': {'popLabel': 'NK1'},  
     'weight': cfg.C_NK1_AMPA,
     'probability': 1,
@@ -255,7 +270,7 @@ netParams.connParams['C_PEP_AMPA->NK1'] = {
 
 netParams.connParams['C_PEP_NMDA->NK1'] = {
     'oneSynPerNetcon': True,
-    'preConds': {'popLabel': 'C_PEP'}, 
+    'preConds': {'popLabel': 'C_PEP_NK1'}, 
     'postConds': {'popLabel': 'NK1'},  
     'weight': cfg.C_NK1_NMDA,
     'probability': 1,
@@ -266,7 +281,7 @@ netParams.connParams['C_PEP_NMDA->NK1'] = {
 
 netParams.connParams['C_PEP_NK1->NK1'] = {
     'oneSynPerNetcon': True,
-    'preConds': {'popLabel': 'C_PEP'}, 
+    'preConds': {'popLabel': 'C_PEP_NK1'}, 
     'postConds': {'popLabel': 'NK1'},  
     'weight': cfg.C_NK1_NK1,
     'probability': 1,
@@ -277,7 +292,7 @@ netParams.connParams['C_PEP_NK1->NK1'] = {
 
 netParams.connParams['Ab_AMPA->DYN'] = {
     'oneSynPerNetcon': True,
-    'preConds': {'popLabel': 'Ab'}, 
+    'preConds': {'popLabel': 'Ab_DYN'}, 
     'postConds': {'popLabel': 'DYN'},  
     'weight': cfg.Ab_DYN_AMPA,           
     'sec': 'soma',
@@ -288,7 +303,7 @@ netParams.connParams['Ab_AMPA->DYN'] = {
 
 netParams.connParams['C_PEP_AMPA->DYN'] = {
     'oneSynPerNetcon': True,
-    'preConds': {'popLabel': 'C_PEP'}, 
+    'preConds': {'popLabel': 'C_PEP_DYN'}, 
     'postConds': {'popLabel': 'DYN'},  
     'weight': cfg.C_DYN_AMPA,
     'probability': 1,
@@ -296,3 +311,47 @@ netParams.connParams['C_PEP_AMPA->DYN'] = {
     'delay': 10.0,
     'loc': 0.5,
     'synMech': 'AMPA'}
+
+netParams.connParams['C_PEP_AMPA->SOM'] = {
+    'oneSynPerNetcon': True,
+    'preConds': {'popLabel': 'C_PEP_SOM'}, 
+    'postConds': {'popLabel': 'SOM'},  
+    'weight': cfg.C_SOM_AMPA,
+    'probability': 1,
+    'sec': 'soma',
+    'delay': 10.0,
+    'loc': 0.5,
+    'synMech': 'AMPA'}
+
+netParams.connParams['C_PEP_NMDA->SOM'] = {
+    'oneSynPerNetcon': True,
+    'preConds': {'popLabel': 'C_PEP_SOM'}, 
+    'postConds': {'popLabel': 'SOM'},  
+    'weight': cfg.C_SOM_NMDA,
+    'probability': 1,
+    'sec': 'soma',
+    'delay': 10.0,
+    'loc': 0.5,
+    'synMech': 'NMDA'}
+
+netParams.connParams['DYN_GABA->SOM'] = {
+    'oneSynPerNetcon': True,
+    'preConds': {'popLabel': 'DYN'}, 
+    'postConds': {'popLabel':'SOM'},  
+    'weight': cfg.DYN_SOM_GABA,          
+    'probability': 1,
+    'sec': 'soma',
+    'delay': 0.5, 
+    'loc': 0.5,
+    'synMech': 'GABA'}
+
+netParams.connParams['DYN_GLY->SOM'] = {
+    'oneSynPerNetcon': True,
+    'preConds': {'popLabel': 'DYN'}, 
+    'postConds': {'popLabel':'SOM'},  
+    'weight': cfg.DYN_SOM_GLY,
+    'probability': 1,
+    'sec': 'soma',
+    'delay': 0.5, 
+    'loc': 0.5,
+    'synMech': 'GLY'}

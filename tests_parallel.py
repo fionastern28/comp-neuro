@@ -52,9 +52,9 @@ def run_one(run):
     sim.create(netParams=npmod.netParams, simConfig=cfg)
 
 
-    # --- wire ExcCap pointers on PV/VGLUT3/PKC/DYN cells (same as tests_cn.py) ---
+    # --- wire ExcCap pointers on PV/PKC/DYN cells (same as tests_cn.py) ---
     for cell in sim.net.cells:
-        if cell.tags.get('pop') not in ('PV', 'VGLUT3', 'PKC', 'DYN'):
+        if cell.tags.get('pop') not in ('PV', 'SOM', 'PKC', 'DYN'):
             continue
         excCap = cell.secs['soma']['pointps']['ExcCap']['hObj']
         for sm in cell.secs['soma']['synMechs']:
@@ -66,7 +66,7 @@ def run_one(run):
 
     caps = apply_syn_caps(sim, cfg)
     print(caps)
-    
+
     sim.simulate()
     sim.analyze()
 
