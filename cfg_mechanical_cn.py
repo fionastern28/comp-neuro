@@ -36,6 +36,8 @@ C_NK1_SCALE = 1.3
 
 C_DYN_SCALE = .0016
 AB_DYN_SCALE = .2
+C_SOM_SCALE = 5
+DYN_SOM_SCALE = 1
 # SYNAPTIC WEIGHT
 
 ## new c -> PKC connection weights
@@ -56,7 +58,14 @@ cfg.C_NK1_NK1 = 3.2414e-08  * C_NK1_SCALE
 
 cfg.Ab_DYN_AMPA = 0.00208312 * AB_DYN_SCALE
 
+#NEW
 cfg.C_DYN_AMPA = 0.184135 * C_DYN_SCALE
+
+cfg.C_SOM_AMPA = 0.00067115 * C_SOM_SCALE
+cfg.C_SOM_NMDA = 0.000407345 * C_SOM_SCALE
+
+cfg.DYN_SOM_GABA = 4.50e-05 * DYN_SOM_SCALE        
+cfg.DYN_SOM_GLY = 4.50e-05 * DYN_SOM_SCALE
 
 cfg.recordTraces['v_soma'] = {'sec': 'soma', 'loc': 0.5, 'var': 'v'}
 
@@ -65,22 +74,21 @@ cfg.excCapEX = SYN_CAP_EX  # nA, max allowed inward (excitatory) AMPA+NMDA curre
 cfg.excCapIN = SYN_CAP_IN  # nA, max allowed inward (excitatory) AMPA+NMDA current on PV cells
 
 # IMPOSES LIMIT ON INDIVIDUAL SYNPATIC CONDUCTANCES
-# Per-cell synaptic conductance budgets (uS), split across that cell's synapses.
-# Populations not listed here are uncapped.
+# postsynaptic pop -> source prefix -> mod -> total cap per neuron (umho)
 cfg.synCaps = {
-    'DYN':  {'AMPA_DynSyn': .0011, 'NMDA_DynSyn': .0011},
-    'PV':  {'AMPA_DynSyn': .0009, 'NMDA_DynSyn': .0009},
-    'PKC': {'AMPA_DynSyn': 0.006, 'NMDA_DynSyn': 0.006},
-    'SOM': {'AMPA_DynSyn': 0.001, 'NMDA_DynSyn': 0.01},
-    # 'VGLUT3': {...},
+    'PKC': {'Ab':    {'AMPA_DynSyn': 0.02},
+            'C_PEP': {'AMPA_DynSyn': 0.032}},
+    'DYN': {'Ab':    {'AMPA_DynSyn': 0.01},
+            'C_PEP': {'AMPA_DynSyn': 0.016}},
+    'PV':  {'Ab':    {'AMPA_DynSyn': 0.015}},
+    # populations not listed are left uncapped
 }
-cfg.synCapSplit = 'equal'   # 'equal' (G/N) or 'weight' (G * w / sum w)
-
 
 #cfg.recordTraces['exc_itotal'] = {'sec':'soma', 'loc':0.5, 'pointp':'ExcCap', 'var':'itotal'}
 #cfg.recordTraces['exc_icorrect'] = {'sec':'soma', 'loc':0.5, 'pointp':'ExcCap', 'var':'icorrect'}
 #cfg.recordTraces['i_NMDA'] = {'sec':'soma', 'loc':0.5, 'synMech':'NMDA', 'var':'i'}
-
+cfg.recordTraces['g_AMPA'] = {'sec': 'soma', 'loc': 0.5, 'synMech': 'AMPA', 'var': 'g'}
+cfg.recordTraces['g_NMDA'] = {'sec': 'soma', 'loc': 0.5, 'synMech': 'NMDA', 'var': 'g'}
 
 
 cfg.simLabel = f"Circuit_Trial"

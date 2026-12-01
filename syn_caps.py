@@ -1,40 +1,42 @@
-
 def apply_syn_caps(sim, cfg):
     '''
-    Per-cell conductance budget for each population listed in cfg.synCaps,
-    split across that cell's synapses of each receptor type (all sources).
+    Per postsynaptic population: one total conductance cap per presynaptic
+    source (e.g. Ab, C) per receptor type, divided equally across the fibers
+    from that source that connect to the neuron.
+    Source = connParams label prefix (e.g. 'C_PEP_AMPA->PKC' -> 'C_PEP').
     Call after sim.create(), before sim.simulate().
     '''
-    caps  = getattr(cfg, 'synCaps', {})
-    split = getattr(cfg, 'synCapSplit', 'equal')
+    allCaps = getattr(cfg, 'synCaps', {})       # {pop: {source: {mod: total}}}
     record = {}
 
     for cell in sim.net.cells:
         pop = cell.tags.get('pop')
-        if pop not in caps:
+        if pop not in allCaps:
             continue
-        budgets = caps[pop]
+        caps = allCaps[pop]                     # {source: {mod: total}} for this neuron type
+        prefixes = sorted(caps, key=len, reverse=True)   # longest prefix matches first
 
-        # group this cell's synapses by mod type, from every presynaptic source
-        groups = {mod: [] for mod in budgets}
+        # collect this cell's synapses by (source, mod)
+        groups = {}
         for conn in cell.conns:
+            label = conn.get('label', '')
+            src = next((s for s in prefixes if label.startswith(s)), None)
+            if src is None:
+                continue
             syn = conn['hObj'].syn()
             mod = syn.hname().split('[')[0]
-            if mod in groups:
-                groups[mod].append((syn, conn['weight']))
+            if mod in caps[src]:
+                groups.setdefault((src, mod), []).append(syn)
 
         record[cell.gid] = {'pop': pop}
-        for mod, syns in groups.items():
-            N = len(syns)
-            if N == 0:
-                continue
-            if not hasattr(syns[0][0], 'gmax'):
+        for (src, mod), syns in groups.items():
+            N = len(syns)                       # number of fibers from this source
+            if not hasattr(syns[0], 'gmax'):
                 raise AttributeError(f"{mod} has no 'gmax' -- add it to {mod}.mod and recompile")
-            wsum = sum(w for _, w in syns)
-            for syn, w in syns:
-                share = 1.0 / N if split == 'equal' else w / wsum
-                syn.gmax = budgets[mod] * share
-            record[cell.gid][mod] = {'N': N, 'gmax': [s.gmax for s, _ in syns]}
+            per_fiber = caps[src][mod] / N
+            for syn in syns:
+                syn.gmax = per_fiber
+            record[cell.gid][f'{src}|{mod}'] = {'N': N, 'gmax_each': per_fiber}
 
     sim.simData['synCaps'] = record
     return record

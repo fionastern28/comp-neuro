@@ -31,7 +31,7 @@ NEURON {
 	USEION mg READ mgo VALENCE 2
 	RANGE tau_rise, tau_decay
 	RANGE U1, tau_rec, tau_fac
-	RANGE i, g, e, mg, inon, ica, ca_ratio
+	RANGE i, g, e, mg, inon, ica, ca_ratio, gmax
 	POINTER iacc
 	NONSPECIFIC_CURRENT inon
     }
@@ -52,6 +52,7 @@ UNITS {
 	e         = 0.0   (mV)  : synapse reversal potential
 	mgo		  = 1.0   (mM)  : external magnesium concentration
 	ca_ratio  = 0.1   (1)   : ratio of calcium current to total current( Burnashev/Sakmann J Phys 1995 485 403-418)
+	gmax = 1e9 (umho)            : per-synapse conductance cap; 1e9 = no cap
     }
     
     
@@ -82,6 +83,7 @@ INITIAL{
 BREAKPOINT {
 	SOLVE state METHOD cnexp
 	g = B-A
+	if (g > gmax) { g = gmax }
 	i = g*mgblock(v)*(v-e)
 	ica = ca_ratio*i
 	inon = (1-ca_ratio)*i
