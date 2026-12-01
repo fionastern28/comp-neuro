@@ -31,7 +31,7 @@ NEURON {
 	POINT_PROCESS AMPA_DynSyn
 	RANGE tau_rise, tau_decay
 	RANGE U1, tau_rec, tau_fac
-	RANGE i, g, e
+	RANGE i, g, e, gmax
 	POINTER iacc
 	NONSPECIFIC_CURRENT i
 }
@@ -43,6 +43,7 @@ PARAMETER {
 	tau_rec   = 0.1   (ms)  : the pre-synaptic short-term plasticity _
 	tau_fac   = 0.1   (ms)  : mechanism (see Fuhrmann et al, 2002)
 	e         = 0.0   (mV)  : AMPA synapse reversal potential
+	gmax = 1e9 	  (umho): per-synapse conductance cap; 1e9 = no cap
 }
      
 
@@ -71,6 +72,7 @@ INITIAL{
 BREAKPOINT {
 	SOLVE state METHOD cnexp
 	g = B-A
+	if (g > gmax) { g = gmax}
 	i = g*(v-e)
 }
 

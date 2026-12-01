@@ -23,6 +23,8 @@ import numpy as np
 from netpyne import sim
 from spkt_gen_cn import generate_new_SPKT
 import importlib
+from syn_caps import apply_syn_caps
+
 
 
 nRuns = 1
@@ -34,7 +36,7 @@ INPUT_RATE = 10
 firing_rates = defaultdict(list)
 
 for run in range(nRuns):
-    print(f"Run {run+1}/{nRuns}")
+    print(f"run {run+1}/{nRuns}")
 
     cfgmod = importlib.import_module('cfg_mechanical_cn')
     cfg = cfgmod.cfg
@@ -42,7 +44,7 @@ for run in range(nRuns):
     cfg.inputRate = float(INPUT_RATE)
     cfg.spktSeed = 1703 + 10 * run
     cfg.duration = SIM_DURATION
-    cfg.simLabel = f"Circuit_Trial_run{run}"
+    cfg.simLabel = f"Run{run}"
 
     npmod = importlib.import_module('netParams_mechanical_cn')
     importlib.reload(npmod)
@@ -54,6 +56,7 @@ for run in range(nRuns):
     from neuron import h
 
     sim.create(netParams=npmod.netParams, simConfig=cfg)
+    apply_syn_caps(sim, cfg)
 
     # --- wire ExcCap pointers on PV/VGLUT3/PKC cells ---
     # EDITED by Claude (Cowork) on 2026-08-07 21:31 EDT

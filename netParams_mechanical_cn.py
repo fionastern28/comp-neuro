@@ -128,8 +128,8 @@ spkt_Ab = make_poisson_pop(rate=500, n_cells=10, t_start=0, t_stop=cfg.duration,
 spkt_Ab_PV = make_poisson_pop(rate=500, n_cells=10, t_start=0, t_stop=cfg.duration, seed_base=_seed*31)
 
 
-netParams.popParams['Ab'] = {'cellModel': 'VecStim', 'numCells': 10, 'spkTimes': spkt_Ab}
-netParams.popParams['Ab_PV'] = {'cellModel': 'VecStim', 'numCells':10, 'spkTimes': spkt_Ab_PV}
+netParams.popParams['Ab'] = {'cellModel': 'VecStim', 'numCells': 4, 'spkTimes': spkt_Ab}
+netParams.popParams['Ab_PV'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_Ab_PV}
 netParams.popParams['C_PEP'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C}
 #netParams.popParams['C_PEP'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_pulse}
 #netParams.popParams['PV'] = {'cellType': 'IN', 'numCells': 1} # PV+ neurons (inhibitory)

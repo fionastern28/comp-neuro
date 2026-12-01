@@ -64,6 +64,18 @@ cfg.recordTraces['v_soma'] = {'sec': 'soma', 'loc': 0.5, 'var': 'v'}
 cfg.excCapEX = SYN_CAP_EX  # nA, max allowed inward (excitatory) AMPA+NMDA current on PV cells
 cfg.excCapIN = SYN_CAP_IN  # nA, max allowed inward (excitatory) AMPA+NMDA current on PV cells
 
+# IMPOSES LIMIT ON INDIVIDUAL SYNPATIC CONDUCTANCES
+# Per-cell synaptic conductance budgets (uS), split across that cell's synapses.
+# Populations not listed here are uncapped.
+cfg.synCaps = {
+    'DYN':  {'AMPA_DynSyn': .0011, 'NMDA_DynSyn': .0011},
+    'PV':  {'AMPA_DynSyn': .0009, 'NMDA_DynSyn': .0009},
+    'PKC': {'AMPA_DynSyn': 0.006, 'NMDA_DynSyn': 0.006},
+    'SOM': {'AMPA_DynSyn': 0.001, 'NMDA_DynSyn': 0.01},
+    # 'VGLUT3': {...},
+}
+cfg.synCapSplit = 'equal'   # 'equal' (G/N) or 'weight' (G * w / sum w)
+
 
 #cfg.recordTraces['exc_itotal'] = {'sec':'soma', 'loc':0.5, 'pointp':'ExcCap', 'var':'itotal'}
 #cfg.recordTraces['exc_icorrect'] = {'sec':'soma', 'loc':0.5, 'pointp':'ExcCap', 'var':'icorrect'}
