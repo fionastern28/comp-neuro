@@ -25,9 +25,9 @@ cfg.abInputMode = 'physiological'  # 'physiological' = SAI/SAII rate curves (def
                                     # 'poisson' = homogeneous rate-controlled drive (set by poisson_sweep.py)
  
 
-EX_SCALE = 0.195 #0.23       #  Ab -> Ex synaptic weights
-IN_SCALE = 0.6  * 10      #  Ab -> IN synaptic weights
-PV_PKC_SCALE = 0.022#0.024 #0.03  #  PV -> PKC synaptic weights
+EX_SCALE = 0.055 #0.195 #0.23       #  Ab -> Ex synaptic weights
+IN_SCALE = 100      #  Ab -> IN synaptic weights
+PV_PKC_SCALE = 0.0257 #0.022#0.024 #0.03  #  PV -> PKC synaptic weights
 
 SYN_CAP_EX = 0.29       # nA, max allowed inward (excitatory) AMPA+NMDA current on PV cells
 SYN_CAP_IN = 0.042      # nA, max allowed inward (excitatory) AMPA+NMDA current on PV cells
@@ -124,5 +124,5 @@ cfg.analysis['plotRaster'] = {'include': ['all'], 'timeRange': [0, cfg.duration]
 #cfg.analysis['plotConn'] = {'includePre': ['all'], 'includePost': ['all'], 'feature': 'weight','logPlot': True, 'saveFig': True, 'showFig': True}
 # cfg.analysis['plotSpikeHist'] = {'include': ['eachPop'], 'timeRange': [0,cfg.duration], 'spikeHistBin': 5, 'saveFig': True, 'showFig': False}
 #cfg.analysis['plotSpikeStats'] = {'include': ['eachPop'], 'timeRange': [0,cfg.duration], 'saveFig': True, 'showFig': False}
-cfg.analysis['plotTraces'] = {'include': [12], 'timeRange': [0, cfg.duration], 'saveFig': True, 'showFig': False}
+cfg.analysis['plotTraces'] = {'include': [4], 'timeRange': [0, cfg.duration], 'saveFig': True, 'showFig': False}
 #cfg.analysis['plot2Dnet'] = True 
