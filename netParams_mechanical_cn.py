@@ -130,9 +130,9 @@ spkt_Ab_30 = make_poisson_pop(rate=AB_FIBER_RATE, n_cells=_nAb, t_start=1000, t_
 #netParams.popParams['Ab'] = {'cellModel': 'VecStim', 'numCells': _nAb, 'spkTimes': spkt_Ab_pulse_PKC}
 
 
-spkt_Ab_PKC = make_poisson_pop(rate=500, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*30)
-spkt_Ab_PV = make_poisson_pop(rate=500, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*31)
-spkt_Ab_DYN = make_poisson_pop(rate=500, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*32)
+spkt_Ab_PKC = make_poisson_pop(rate=30, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*30)
+spkt_Ab_PV = make_poisson_pop(rate=30, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*31)
+spkt_Ab_DYN = make_poisson_pop(rate=30, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*32)
 
 spkt_C_DYN = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cfg.duration, seed_base= _seed*101)
 spkt_C_SOM = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cfg.duration, seed_base= _seed*102)
@@ -140,15 +140,15 @@ spkt_C_NK1 = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cf
 
 
 #netParams.popParams['Ab_PKC'] = {'cellModel': 'VecStim', 'numCells': 4, 'spkTimes': spkt_Ab_PKC}
-#netParams.popParams['Ab_PV'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_Ab_PV}
+netParams.popParams['Ab_PV'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_Ab_PV}
 #netParams.popParams['Ab_DYN'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_Ab_DYN}
-netParams.popParams['C_PEP_DYN'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_DYN}
-netParams.popParams['C_PEP_SOM'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_SOM}
-netParams.popParams['C_PEP_NK1'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_NK1}
+#netParams.popParams['C_PEP_DYN'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_DYN}
+#netParams.popParams['C_PEP_SOM'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_SOM}
+#netParams.popParams['C_PEP_NK1'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_NK1}
 
-#netParams.popParams['PV'] = {'cellType': 'PV_IN', 'numCells': 1} # PV+ neurons (inhibitory)
+netParams.popParams['PV'] = {'cellType': 'PV_IN', 'numCells': 1} # PV+ neurons (inhibitory)
 #netParams.popParams['PKC'] = {'cellType': 'EXdl', 'numCells': 1}
-netParams.popParams['NK1'] = {'cellType': 'PRO', 'numCells': 1} # NK1+ neurons (projection)
+#netParams.popParams['NK1'] = {'cellType': 'PRO', 'numCells': 1} # NK1+ neurons (projection)
 #netParams.popParams['DYN'] = {'cellType': 'IN', 'numCells': 1} # Central/DYN+ neurons (inhibitory)
 #netParams.popParams['SOM'] = {'cellType': 'EXdl', 'numCells': 1}
 
@@ -170,7 +170,7 @@ netParams.connParams['Ab_AMPA->PV'] = {
     'postConds': {'popLabel': 'PV'},
     'weight': cfg.Ab_IN_AMPA,
     'sec': 'soma',
-    'probability': PROB_AB,
+    'probability': 1,
     'delay': 1.0,
     'loc': 0.5,
     'synMech': 'AMPA'}
@@ -181,7 +181,7 @@ netParams.connParams['Ab_NMDA->PV'] = {
     'postConds': {'popLabel': 'PV'},
     'weight': cfg.Ab_IN_NMDA,
     'sec': 'soma',
-    'probability': PROB_AB,
+    'probability': 1,
     'delay': 1.0,
     'loc': 0.5,
     'synMech': 'NMDA'}
@@ -350,6 +350,85 @@ netParams.connParams['DYN_GLY->SOM'] = {
     'preConds': {'popLabel': 'DYN'}, 
     'postConds': {'popLabel':'SOM'},  
     'weight': cfg.DYN_SOM_GLY,
+    'probability': 1,
+    'sec': 'soma',
+    'delay': 0.5, 
+    'loc': 0.5,
+    'synMech': 'GLY'}
+
+netParams.connParams['PKC_AMPA->SOM'] = {
+    'oneSynPerNetcon': True,
+    'preConds': {'popLabel': 'PKC'}, 
+    'postConds': {'popLabel':'SOM'},  
+    'weight': cfg.PKC_AMPA,           
+    'probability': 1,
+    'sec': 'soma',
+    'delay': 0.5, 
+    'loc': 0.5,
+    'synMech': 'AMPA'}
+
+netParams.connParams['PKC_NMDA->SOM'] = {
+    'oneSynPerNetcon': True,
+    'preConds': {'popLabel': 'PKC'}, 
+    'postConds': {'popLabel':'SOM'},  
+    'weight': cfg.PKC_NMDA,           
+    'probability': 1,
+    'sec': 'soma',
+    'delay': 0.5, 
+    'loc': 0.5,
+    'synMech': 'NMDA'}
+
+
+# TO pNK1 NEURONS
+netParams.connParams['SOM_AMPA->NK1'] = {
+    'oneSynPerNetcon': True,
+    'preConds': {'popLabel': 'SOM'}, 
+    'postConds': {'popLabel': 'NK1'},  
+    'weight': cfg.SOM_NK1_AMPA,
+    'probability': 1,
+    'sec': 'soma',
+    'delay': 0.5, 
+    'loc': 0.5,
+    'synMech': 'AMPA'}
+
+netParams.connParams['SOM_NMDA->NK1'] = {
+    'oneSynPerNetcon': True,
+    'preConds': {'popLabel': 'SOM'}, 
+    'postConds': {'popLabel': 'NK1'},  
+    'weight': cfg.SOM_NK1_NMDA,
+    'probability': 1,
+    'sec': 'soma',
+    'delay': 0.5, 
+    'loc': 0.5,
+    'synMech': 'NMDA'}
+
+netParams.connParams['SOM_NK1->NK1'] = {
+    'oneSynPerNetcon': True,
+    'preConds': {'popLabel': 'SOM'}, 
+    'postConds': {'popLabel': 'NK1'},  
+    'weight': cfg.SOM_NK1_NK1,
+    'probability': 1,
+    'sec': 'soma',
+    'delay': 0.5, 
+    'loc': 0.5,
+    'synMech': 'NK13'}
+
+netParams.connParams['DYN_GABA->NK1'] = {
+    'oneSynPerNetcon': True,
+    'preConds': {'popLabel': 'DYN'}, 
+    'postConds': {'popLabel': 'NK1'},  
+    'weight': cfg.DYN_NK1_GABA,
+    'probability': 1,
+    'sec': 'soma',
+    'delay': 0.5, 
+    'loc': 0.5,
+    'synMech': 'GABA'}
+
+netParams.connParams['DYN_GLY->NK1'] = {
+    'oneSynPerNetcon': True,
+    'preConds': {'popLabel': 'DYN'}, 
+    'postConds': {'popLabel': 'NK1'},  
+    'weight': cfg.DYN_NK1_GLY,
     'probability': 1,
     'sec': 'soma',
     'delay': 0.5, 

@@ -26,7 +26,7 @@ cfg.abInputMode = 'physiological'  # 'physiological' = SAI/SAII rate curves (def
  
 
 EX_SCALE = 0.195 #0.23       #  Ab -> Ex synaptic weights
-IN_SCALE = 0.6        #  Ab -> IN synaptic weights
+IN_SCALE = 0.6  * 10      #  Ab -> IN synaptic weights
 PV_PKC_SCALE = 0.022#0.024 #0.03  #  PV -> PKC synaptic weights
 
 SYN_CAP_EX = 0.29       # nA, max allowed inward (excitatory) AMPA+NMDA current on PV cells
@@ -41,6 +41,9 @@ C_DYN_SCALE = .0014
 AB_DYN_SCALE = 1
 C_SOM_SCALE = 1.45
 DYN_SOM_SCALE = 16
+
+DYN_NK1_SCALE = 55
+SOM_NK1_SCALE = 7
 # SYNAPTIC WEIGHT
 
 ## new c -> PKC connection weights
@@ -69,6 +72,16 @@ cfg.C_SOM_NMDA = 0.000407345 * C_SOM_SCALE
 
 cfg.DYN_SOM_GABA = 4.50e-05 * DYN_SOM_SCALE        
 cfg.DYN_SOM_GLY = 4.50e-05 * DYN_SOM_SCALE
+
+cfg.PKC_AMPA = 0.0021
+cfg.PKC_NMDA = 0.00315
+
+cfg.DYN_NK1_GABA = 6.3720e-06 * DYN_NK1_SCALE
+cfg.DYN_NK1_GLY = 2.3608e-06 * DYN_NK1_SCALE
+
+cfg.SOM_NK1_AMPA = 8.82981e-06 * SOM_NK1_SCALE   
+cfg.SOM_NK1_NMDA = 2.6699e-05 *SOM_NK1_SCALE 
+cfg.SOM_NK1_NK1 = 9.2715e-07 * SOM_NK1_SCALE 
 
 cfg.recordTraces['v_soma'] = {'sec': 'soma', 'loc': 0.5, 'var': 'v'}
 
