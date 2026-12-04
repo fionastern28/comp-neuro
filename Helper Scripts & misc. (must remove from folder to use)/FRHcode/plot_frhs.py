@@ -58,11 +58,11 @@ python3 plot_frhs.py --no-baseline \
     --autoscale --out medlock_vs_cn_frh.png
 
 python3 plot_frhs.py --no-baseline \
-    --trials /Users/fstern/Desktop/comp-neuro/data/run*.json --trials-label 1-comp \
+    --trials /Users/fstern/Desktop/comp-neuro/data/SCS_10Hz_input/run*.json --trials-label 1-comp \
         --autoscale --out medlock_vs_cn_frh.png
 
 python3 plot_frhs.py --no-baseline \
-    --trials /Users/fstern/Desktop/SDHmodel/data/run*.json --trials-label 1-comp \
+    --trials /Users/fstern/Desktop/comp-neuro/data/run*.json --trials-label 1-comp \
         --autoscale --out medlock_vs_cn_frh.png
 
 ### LAPTOP - TIME WINDOW
@@ -72,7 +72,11 @@ python3 plot_frhs.py --no-baseline \
 
 ## LAB - TIME WINDOW
 python3 plot_frhs.py --no-baseline \
-    --trials /Users/fstern/Desktop/SDHmodel/data/run*.json --trials-label medlock \
+    --trials /Users/fstern/Desktop/comp-neuro/data/SCS_10Hz_input/run*.json --trials-label medlock \
+    --xlim 10000 13000 --autoscale --out window_10to13s.png
+
+    python3 plot_frhs.py --no-baseline \
+    --trials /Users/fstern/Desktop/comp-neuro/data/run*.json --trials-label medlock \
     --xlim 10000 13000 --autoscale --out window_10to13s.png
 
 
@@ -93,7 +97,7 @@ from matplotlib.lines import Line2D
 # ---------------------------------------------------------------- constants --
 
 RES      = 0.025   # ms, sampling resolution of simData.t
-KWID     =30.0   # ms, Gaussian kernel sigma (kWid in FiringRateHist.m)
+KWID     =10.0   # ms, Gaussian kernel sigma (kWid in FiringRateHist.m)
 
 # Default reference run, plotted unless --no-baseline is given. Override with
 # --baseline if the file lives somewhere else.

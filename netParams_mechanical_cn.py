@@ -28,6 +28,14 @@ C_FIBER_RATE = 10
 A_START = 1000
 A_END = 1050
 
+# --- Stimulation train settings ---
+PULSE_START = 11500   # ms, first pulse onset
+PULSE_END   = 13000   # ms, no pulse starts after this minus PULSE_WIDTH
+PULSE_WIDTH = 5       # ms, duration of each pulse
+PULSE_GAP   = 95      # ms, off time between pulses
+PULSE_RATE  = 500     # Hz, Poisson rate during each pulse
+PERIOD = PULSE_WIDTH + PULSE_GAP   # 50 ms -> 20 Hz
+
 # ---------------------------------------------------------------------------
 # Primary afferent (Ab) input -- inhomogeneous Poisson (thinning) drive using
 # the SAI/SAII cubic rate time-course from spkt_gen_cn.py, split evenly across
@@ -124,45 +132,48 @@ for i in range(NUM_AB_PULSE):
     spkt_Ab_pulse_PV.append(poisson_generator(rate=AB_FIBER_RATE, t_start=A_START, t_stop=A_END, seed=None).tolist())
     spkt_Ab_pulse_PKC.append(poisson_generator(rate=AB_FIBER_RATE, t_start=A_START, t_stop=A_END, seed=None).tolist())
 
-# --- Stimulation train settings ---
-PULSE_START = 11500   # ms, first pulse onset
-PULSE_END   = 13000   # ms, no pulse starts after this minus PULSE_WIDTH
-PULSE_WIDTH = 5       # ms, duration of each pulse
-PULSE_GAP   = 45      # ms, off time between pulses
-PULSE_RATE  = 500     # Hz, Poisson rate during each pulse
-PERIOD = PULSE_WIDTH + PULSE_GAP   # 50 ms -> 20 Hz
 
-spkt_SAI_pulses = []
-spkt_SAII_pulses = []
+
+spkt_PKC_pulses = []
+spkt_PV_pulses = []
+spkt_DYN_pulses = []
 for t0 in range(PULSE_START, PULSE_END - PULSE_WIDTH + 1, PERIOD):
-    spkt_SAI_pulses.append(make_poisson_pop(rate=PULSE_RATE, n_cells=10,
+    spkt_PKC_pulses.append(make_poisson_pop(rate=PULSE_RATE, n_cells=4,
                                             t_start=t0, t_stop=t0 + PULSE_WIDTH, seed_base=None))
-    spkt_SAII_pulses.append(make_poisson_pop(rate=PULSE_RATE, n_cells=10,
+    spkt_PV_pulses.append(make_poisson_pop(rate=PULSE_RATE, n_cells=4,
                                              t_start=t0, t_stop=t0 + PULSE_WIDTH, seed_base=None))
+    spkt_DYN_pulses.append(make_poisson_pop(rate=PULSE_RATE, n_cells=4,
+                                                 t_start=t0, t_stop=t0 + PULSE_WIDTH, seed_base=None))
 from itertools import chain
 
 def merge_trains(*trains):
     return [sorted(chain.from_iterable(group)) for group in zip(*trains)]
 
-spkt_Ab_PKC = make_poisson_pop(rate=500, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*30)
-spkt_Ab_PV = make_poisson_pop(rate=500, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*31)
+
+spkt_Ab_PKC = make_poisson_pop(rate=5, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*30)
+spkt_Ab_PV = make_poisson_pop(rate=5, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*31)
 spkt_Ab_DYN = make_poisson_pop(rate=5, n_cells=4, t_start=0, t_stop=cfg.duration, seed_base=_seed*32)
+
+spkt_PKC  = merge_trains(spkt_Ab_PKC,  *spkt_PKC_pulses)
+spkt_PV = merge_trains(spkt_Ab_PV, *spkt_PV_pulses)
+spkt_DYN = merge_trains(spkt_Ab_DYN, *spkt_DYN_pulses)
+
 
 spkt_C_DYN = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cfg.duration, seed_base= _seed*101)
 spkt_C_SOM = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cfg.duration, seed_base= _seed*102)
-spkt_C_NK1 = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cfg.duration, seed_base= _seed*103)
+spkt_C_NK1 = make_poisson_pop(rate=7, n_cells=16, t_start=0, t_stop=cfg.duration, seed_base= _seed*103)
 
 
-netParams.popParams['Ab_PKC'] = {'cellModel': 'VecStim', 'numCells': 4, 'spkTimes': spkt_Ab_PKC}
-netParams.popParams['Ab_PV'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_Ab_PV}
-#netParams.popParams['Ab_DYN'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_Ab_DYN}
+#netParams.popParams['Ab_PKC'] = {'cellModel': 'VecStim', 'numCells': 4, 'spkTimes': spkt_PKC}
+#netParams.popParams['Ab_PV'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_PV}
+#netParams.popParams['Ab_DYN'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_DYN}
 #netParams.popParams['C_PEP_DYN'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_DYN}
 #netParams.popParams['C_PEP_SOM'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_SOM}
-#netParams.popParams['C_PEP_NK1'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_NK1}
+netParams.popParams['C_PEP_NK1'] = {'cellModel': 'VecStim', 'numCells': 16, 'spkTimes': spkt_C_NK1}
 
-netParams.popParams['PV'] = {'cellType': 'PV_IN', 'numCells': 1} # PV+ neurons (inhibitory)
-netParams.popParams['PKC'] = {'cellType': 'EXdl', 'numCells': 1}
-#netParams.popParams['NK1'] = {'cellType': 'PRO', 'numCells': 1} # NK1+ neurons (projection)
+#netParams.popParams['PV'] = {'cellType': 'PV_IN', 'numCells': 1} # PV+ neurons (inhibitory)
+#netParams.popParams['PKC'] = {'cellType': 'EXdl', 'numCells': 1}
+netParams.popParams['NK1'] = {'cellType': 'PRO', 'numCells': 1} # NK1+ neurons (projection)
 #netParams.popParams['DYN'] = {'cellType': 'IN', 'numCells': 1} # Central/DYN+ neurons (inhibitory)
 #netParams.popParams['SOM'] = {'cellType': 'EXdl', 'numCells': 1}
 
@@ -175,7 +186,6 @@ netParams.synMechParams['NMDA'] = {'mod': 'NMDA_DynSyn'   , 'tau_rise': 2  , 'ta
 netParams.synMechParams['GABA'] = {'mod': 'GABAa_DynSyn'  , 'tau_rise': 0.1, 'tau_decay': 20, 'e': -70 }
 netParams.synMechParams['GLY']  = {'mod': 'Glycine_DynSyn', 'tau_rise': 0.1, 'tau_decay': 10, 'e': -70 }
 netParams.synMechParams['NK13'] = {'mod': 'NK1_DynSyn'    , 'tau_rise': 100, 'tau_decay': 1000         }
-netParams.synMechParams['NK23'] = {'mod': 'NK1_DynSyn'    , 'tau_rise': 200, 'tau_decay': 3000         }
 
 
 netParams.connParams['Ab_AMPA->PV'] = {

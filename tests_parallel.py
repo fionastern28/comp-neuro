@@ -8,7 +8,7 @@ matches the serial version. (C-fiber trains in netParams use seed=None, so
 those are random every run, in both versions.)
 
 Run from inside the model folder (the one with the compiled mods):
-    python3 tests_cn_parallel.py               # uses (cores - 1) workers
+    python3 tests_parallel.py               # uses (cores - 1) workers
     python3 tests_cn_parallel.py --workers 4   # choose the number of cores
 '''
 import os
@@ -24,7 +24,7 @@ from syn_caps import apply_syn_caps
 import numpy as np
 
 nRuns = 20
-SIM_DURATION = 1000  # ms
+SIM_DURATION = 13000  # ms
 SIM_DURATION_sec = SIM_DURATION / 1000.0
 INPUT_RATE = 10
 
