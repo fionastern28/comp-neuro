@@ -20,11 +20,10 @@ import sys
 from collections import defaultdict
 from syn_caps import apply_syn_caps
 
-
 import numpy as np
 
 nRuns = 20
-SIM_DURATION = 13000  # ms
+SIM_DURATION = 5000  # ms
 SIM_DURATION_sec = SIM_DURATION / 1000.0
 INPUT_RATE = 10
 

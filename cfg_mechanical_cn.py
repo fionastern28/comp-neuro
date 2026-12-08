@@ -9,7 +9,7 @@ cfg = specs.SimConfig()
 
 cfg.hParams = {'celsius': 36, 'v_init': -60}
 cfg.vrest = cfg.hParams['v_init']
-cfg.duration = 13000
+cfg.duration = 5000
 
 cfg.recordStep = 0.025#25#0.025
 cfg.dt = 0.025
@@ -35,8 +35,7 @@ SYN_CAP_PV = 0.013
 SYN_CAP_DYN = 0.052
 
 
-C_NK1_SCALE = 0.73 * 2 * .55
-
+C_NK1_SCALE = 1.46 * .6 #1.46 *.6 
 C_DYN_SCALE = .0014
 AB_DYN_SCALE = 1
 C_SOM_SCALE = 1.45
@@ -60,7 +59,7 @@ cfg.PV_GLY =  0.011521 * PV_PKC_SCALE  # 0.011521 * 0.024 = 0.000276504
 
 cfg.C_NK1_AMPA = 0.00009    * C_NK1_SCALE 
 cfg.C_NK1_NMDA = 8.7447e-05 * C_NK1_SCALE 
-cfg.C_NK1_NK1 = 3.2414e-08  * C_NK1_SCALE 
+cfg.C_NK1_NK1 = 3.2414e-08  * C_NK1_SCALE
 
 cfg.Ab_DYN_AMPA = 0.00208312 * AB_DYN_SCALE
 
@@ -110,7 +109,7 @@ cfg.recordTraces['exc_icorrect'] = {'sec':'soma', 'loc':0.5, 'pointp':'ExcCap', 
 #cfg.recordTraces['i_NMDA'] = {'sec':'soma', 'loc':0.5, 'synMech':'NMDA', 'var':'i'}
 cfg.recordTraces['g_AMPA'] = {'sec': 'soma', 'loc': 0.5, 'synMech': 'AMPA', 'var': 'g'}
 cfg.recordTraces['g_NMDA'] = {'sec': 'soma', 'loc': 0.5, 'synMech': 'NMDA', 'var': 'g'}
-#cfg.recordTraces['g_NK13'] = {'sec': 'soma', 'loc': 0.5, 'synMech': 'NK13', 'var': 'g'}
+cfg.recordTraces['g_NK13'] = {'sec': 'soma', 'loc': 0.5, 'synMech': 'NK13', 'var': 'g'}
 
 cfg.recordTraces['v_soma'] = {'sec': 'soma', 'loc': 0.5, 'var': 'v'}
 #cfg.recordTraces['cai_dend'] = {'sec': 'soma', 'loc': 0.5, 'var': 'cai'}
@@ -132,5 +131,5 @@ cfg.analysis['plotRaster'] = {'include': ['all'], 'timeRange': [0, cfg.duration]
 #cfg.analysis['plotConn'] = {'includePre': ['all'], 'includePost': ['all'], 'feature': 'weight','logPlot': True, 'saveFig': True, 'showFig': True}
 # cfg.analysis['plotSpikeHist'] = {'include': ['eachPop'], 'timeRange': [0,cfg.duration], 'spikeHistBin': 5, 'saveFig': True, 'showFig': False}
 #cfg.analysis['plotSpikeStats'] = {'include': ['eachPop'], 'timeRange': [0,cfg.duration], 'saveFig': True, 'showFig': False}
-cfg.analysis['plotTraces'] = {'include': [9], 'timeRange': [0, cfg.duration], 'saveFig': True, 'showFig': False}
+cfg.analysis['plotTraces'] = {'include': [16], 'timeRange': [0, cfg.duration], 'saveFig': True, 'showFig': False}
 #cfg.analysis['plot2Dnet'] = True 

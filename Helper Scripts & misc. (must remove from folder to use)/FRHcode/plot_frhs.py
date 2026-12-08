@@ -97,7 +97,7 @@ from matplotlib.lines import Line2D
 # ---------------------------------------------------------------- constants --
 
 RES      = 0.025   # ms, sampling resolution of simData.t
-KWID     =10.0   # ms, Gaussian kernel sigma (kWid in FiringRateHist.m)
+KWID     =30.0   # ms, Gaussian kernel sigma (kWid in FiringRateHist.m)
 
 # Default reference run, plotted unless --no-baseline is given. Override with
 # --baseline if the file lives somewhere else.

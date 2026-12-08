@@ -1,50 +1,42 @@
 #!/usr/bin/env python3
 """
-C-fiber input rate  ->  NK1 (projection neuron) firing rate.   [1-comp / _cn model]
+C-fiber input rate -> NK1 firing rate sweep (1-comp / _cn model).
 
-Builds the network from your existing cfg / netParams files, then, WITHOUT
-editing those files, strips the network down to:
-    populations : C-fiber input pop (default C_PEP) + target pop (default NK1)
-    connections : only  C-fiber pop -> target pop   (AMPA, NMDA, NK1 for this model)
-Every other population and connection is removed for these runs.
+Loads your cfg/netParams (files are not modified), keeps only the C-fiber
+pop (C_PEP) and target pop (NK1) and the C_PEP -> NK1 connections, drives
+the C fibers with Poisson input, and measures NK1 firing rate.
+Trial k uses the same connectivity at every rate.
 
-The number of C fibers comes from netParams (NUM_C_FIBERS, currently 10).
+Each run writes one CSV:  <out>/<model>_rate<R>_trial<T>.csv
+(default out = data/cfiber_sweep)
 
-For each C-fiber rate, runs N trials (default 4). Each trial uses its own seed
-for connectivity and for the Poisson C-fiber spike trains. Trial k uses the
-same connectivity seed at every rate, so the curves are paired across rates.
+Run from the model folder.
 
-Each single run writes one small CSV row file:
-    <out>/<model>_rate<R>_trial<T>.csv
-with columns: model, cfiber_rate_hz, trial, target_pop, target_rate_hz,
-              n_target_cells, n_target_spikes, win_start_ms, win_end_ms, duration_ms
+RUN
+  Full sweep (one core, plots at the end):
+      python3 c_nk1_sweep.py
+  Custom rates/trials:
+      python3 c_nk1_sweep.py --rates 0 1 2 5 10 20 --trials 4
+  Other model (label is used in the CSVs and the plot legend):
+      python3 c_nk1_sweep.py --model SDH --cfg CFG.py --netparams NETPARAMS.py
 
-Run from inside the model folder (the one with cfg_mechanical_cn.py,
-netParams_mechanical_cn.py, spkt_gen_cn.py and the compiled mods):
+  Parallel (20 at a time):
+      mkdir -p logs
+      for r in 0 1 2 5 7 10 12 15 17 20 25; do for t in 0 1 2 3; do echo "$r $t"; done; done | \
+        xargs -P 20 -n 2 sh -c 'python3 c_nk1_sweep.py --cpop C_PEP_NK1 --rate $0 --trial $1 \
+         > logs/log_r$0_t$1.txt 2>&1'
 
-  # whole sweep, one core
-  python3 c_nk1_sweep.py
+PLOT  (mean +/- SEM across trials, one line per model name)
+  From data/cfiber_sweep:
+      python3 c_nk1_sweep.py --plot
+  From several folders (to overlay models):
+      python3 c_nk1_sweep.py --plot FOLDER1 FOLDER2
+  Saved as <out>/all_models_nk1_vs_cfiber.png.
+  CSVs with the same model name are averaged into one line.
 
-  # custom rates / trials
-  python3 c_nk1_sweep.py --rates 0 1 2 5 10 20 40 --trials 4
 
-  # one run (for running in parallel, see below)
-  python3 c_nk1_sweep.py --rate 10 --trial 2
+python3 c_nk1_sweep.py --plot data/cfiber_sweep  /Users/fstern/Desktop/SDHmodel/data/cfiber_sweep
 
-  # other cfg/netParams files or pop names
-  python3 c_nk1_sweep.py --model 1-comp --cfg cfg_mechanical_cn.py \
-      --netparams netParams_mechanical_cn.py --cpop C_PEP --target NK1
-
-for r in 0 1 2 5 7 10 15 20 30 40 50; do for t in 0 1 2 3; do echo "$r $t"; done; done | \
-  xargs -P 20 -n 2 sh -c 'python3 c_nk1_sweep.py --rate $0 --trial $1 --duration 6000 --win 2000 6000 > log_r$0_t$1.txt 2>&1'
-
-  POSSIBLE PARALLEL LOOPING BELOW
-  for r in 0 1 2 5 7 10 15 20 30 40 50; do for t in 0 1 2 3; do echo "$r $t"; done; done | \
-  xargs -P 20 -n 2 sh -c 'python3 c_nk1_sweep.py --rate $0 --trial $1 --duration 6000 --win 2000 6000 > logs/log_r$0_t$1.txt 2>&1'
-  
-  for r in $(python3 -c "import c_nk1_sweep as s; print(*s.DEFAULT_RATES)"); do for t in 0 1 2 3; do echo "$r $t"; done; done | \
-  xargs -P 20 -n 2 sh -c 'python3 c_nk1_sweep.py --rate $0 --trial $1 --duration 6000 --win 2000 6000 > logs/log_r$0_t$1.txt 2>&1'
- 
    """
 import argparse
 import csv
@@ -52,7 +44,7 @@ import importlib
 import os
 import sys
 
-DEFAULT_RATES = [0, 1, 2, 5, 7, 10, 12, 15, 17, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90]   # Hz
+DEFAULT_RATES = [0, 1, 2, 5, 7, 10, 12, 15, 17, 20, 25]   # Hz
 
 # pops whose AMPA/NMDA synapses report to an ExcCap point process
 EXCCAP_POPS = ('PV', 'VGLUT3', 'PKC', 'DYN')
@@ -74,14 +66,19 @@ def parse_args():
     ap.add_argument("--trials", type=int, default=4, help="trials per rate")
     ap.add_argument("--rate", type=float, help="run only this rate (use with --trial)")
     ap.add_argument("--trial", type=int, help="run only this trial index (0-based)")
-    ap.add_argument("--duration", type=float, default=10000.0, help="sim length (ms)")
-    ap.add_argument("--win", type=float, nargs=2, default=[2000.0, 10000.0],
+    ap.add_argument("--duration", type=float, default=5000.0, help="sim length (ms)")
+    ap.add_argument("--win", type=float, nargs=2, default=[00.0, 5000.0],
                     metavar=("START", "END"),
                     help="window (ms) for measuring target firing rate; skips the start-up transient")
     ap.add_argument("--out", default="data/cfiber_sweep", help="folder for the per-run CSVs")
     ap.add_argument("--save-json", action="store_true",
                     help="also save the full NetPyNE JSON for every run (large)")
+    ap.add_argument("--plot", nargs="*", default=None, metavar="DIR",
+                    help="skip simulations; plot target rate vs C-fiber rate from the CSVs in "
+                         "the listed folders (no folders given -> use --out)")
     a, _ = ap.parse_known_args()
+    if a.plot is not None and len(a.plot) == 0:
+        a.plot = [a.out]          # bare --plot -> read --out
     if (a.rate is None) != (a.trial is None):
         ap.error("--rate and --trial must be given together")
     if a.win[1] > a.duration:
@@ -206,16 +203,82 @@ def run_one(a, rate, trial):
     return target_rate
 
 
+def plot_sweep(a):
+    """Read every per-run CSV in the --plot folders (or a.out if none were given) and plot
+    mean +/- SEM target rate vs C-fiber rate, one line per model.
+    Saves <out>/all_models_nk1_vs_cfiber.png."""
+    import glob
+    import numpy as np
+    import matplotlib
+    matplotlib.use("Agg")          # no display needed (works on clusters)
+    import matplotlib.pyplot as plt
+
+    # data[model][cfiber_rate] -> list of target rates (one per trial)
+    data = {}
+    target_pop = a.target
+    folders = a.plot if a.plot else [a.out]
+    files = []
+    for folder in folders:
+        found = sorted(glob.glob(os.path.join(folder, "*.csv")))
+        print(f"{len(found)} CSV files in {folder}")
+        files.extend(found)
+    for path in files:
+        with open(path, newline="") as f:
+            for row in csv.DictReader(f):
+                if "cfiber_rate_hz" not in row or "target_rate_hz" not in row:
+                    continue       # not a sweep row file
+                target_pop = row.get("target_pop", target_pop)
+                rate = float(row["cfiber_rate_hz"])
+                data.setdefault(row["model"], {}).setdefault(rate, []).append(
+                    float(row["target_rate_hz"]))
+    if not data:
+        print(f"No sweep CSVs found in {', '.join(folders)}; nothing to plot.")
+        return None
+
+    fig, ax = plt.subplots(figsize=(6, 4.5))
+    for model in sorted(data):
+        rates = sorted(data[model])
+        vals = [np.asarray(data[model][r]) for r in rates]
+        mean = np.array([v.mean() for v in vals])
+        sem = np.array([v.std(ddof=1) / np.sqrt(len(v)) if len(v) > 1 else 0.0
+                        for v in vals])
+        n = sorted({len(v) for v in vals})
+        n_lbl = f"n={n[0]}" if len(n) == 1 else f"n={n[0]}-{n[-1]}"
+        ax.errorbar(rates, mean, yerr=sem, marker="o", capsize=3,
+                    label=f"{model} ({n_lbl} trials)")
+        print(f"[{model}] " + ", ".join(f"{r:g} Hz: {m:.2f}+/-{s:.2f}"
+                                       for r, m, s in zip(rates, mean, sem)))
+
+    ax.set_xlabel("C-fiber rate (Hz)")
+    ax.set_ylabel(f"{target_pop} firing rate (Hz)")
+    ax.set_title(f"{target_pop} response to C-fiber input (mean ± SEM)")
+    ax.legend(frameon=False)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    fig.tight_layout()
+
+    os.makedirs(a.out, exist_ok=True)
+    png = os.path.join(a.out, "all_models_nk1_vs_cfiber.png")
+    fig.savefig(png, dpi=200)
+    plt.close(fig)
+    print(f"Plot saved -> {png}")
+    return png
+
+
 def main():
     a = parse_args()
     sys.argv = [sys.argv[0]]   # stop netpyne seeing this script's own args
+    if a.plot:
+        plot_sweep(a)
+        return
     if a.rate is not None:
-        run_one(a, a.rate, a.trial)
+        run_one(a, a.rate, a.trial)   # single parallel job: no plot
         return
     for rate in a.rates:
         for trial in range(a.trials):
             print(f"\n=== {a.model}: C-fiber {rate:g} Hz, trial {trial + 1}/{a.trials} ===")
             run_one(a, rate, trial)
+    plot_sweep(a)
 
 
 if __name__ == "__main__":

@@ -60,7 +60,7 @@ PROcellRule = {
                             'k': {'e': -70.0, 'i': 54.4, 'o': 2.5},
                             'na': {'e': 75.0, 'i': 10.0, 'o': 140.0}}, # changed from 50
                    'mechs': {'CaIntraCellDyn': {'cai_inf': 5e-05,
-                                                'cai_tau': .5,#1.66374 # was 1.5 changed one 12/3 to be 2??
+                                                'cai_tau': 1.5,#1.66374 # was 1.5 changed one 12/3 to be 2??
                                                 'depth': 0.1},
                              'iCaL': {'pcabar': 3.0e-05}, # need this to feed calcium into the cell, without this there is no source and the other calcium related channels are useless
                              'HH2': {'gkbar': 0.0037,
@@ -68,7 +68,12 @@ PROcellRule = {
                                      'vtraub': -55.0},
                            # 'iKCa': {'gbar': 0.0008, 'gk': 0.0}, commented on 12/3/26 at 9:24 pm to look for windup
                            'iKCa': {'gbar': 0.0008, 'gk': 0.0}, # increased on 12/3/26 at 9:51pm to avoid runaway windup
-                            'iCaAN': {'gbar': 5.7e-05}, # added on 12/3/26 at 9:24 pm to look for windup
+                            'iCaAN': {'gbar': 3e-05}, # added on 12/3/26 at 9:24 pm to look for windup
+                             'iNaP': {'gamma': 0.5,     # added on 12/7/26 at 9:56pm to try to get smoother F-I curve
+                                      'gnabar': 0.0001,
+                                      'vsh': -5.0,
+                                      'vsm': -2.0,
+                                      'vtraub': -55.0},
                              'pas': {'g':  1e-04, 'e': -65.0}},
                    'topol': {}}}
 }

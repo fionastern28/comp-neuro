@@ -13,7 +13,6 @@ from cfg_mechanical_cn import cfg
 
 netParams = specs.NetParams()
 
-
 PROB = 1 # probability of connection between ab fibers and other
 PROB_AB = 1
 MEDLOCK_INPUT = False
@@ -21,7 +20,7 @@ NUM_AB = 4 # number of ab fibers to use in the model
 RATE_INCREASE = False # if true, use the 1.5x rate increase for medlock input
 
 # for pain inhibition
-NUM_C_FIBERS = 32
+NUM_C_FIBERS = 16
 NUM_AB_PULSE = 4
 AB_FIBER_RATE = 30
 C_FIBER_RATE = 10
@@ -123,17 +122,6 @@ cells_cn.PROcellRule['conds'] = {'cellType': 'PRO'}
 netParams.cellParams['NK1Rule'] = cells_cn.PROcellRule
 
 
-spkt_C_pulse = []
-spkt_C_pulse = make_volley_pop(n_cells=NUM_C_FIBERS, freq_hz=C_FIBER_RATE, n_stim=5, jitter_ms=1.0, seed=None)
-
-spkt_Ab_pulse_PV = []
-spkt_Ab_pulse_PKC = []
-for i in range(NUM_AB_PULSE):
-    spkt_Ab_pulse_PV.append(poisson_generator(rate=AB_FIBER_RATE, t_start=A_START, t_stop=A_END, seed=None).tolist())
-    spkt_Ab_pulse_PKC.append(poisson_generator(rate=AB_FIBER_RATE, t_start=A_START, t_stop=A_END, seed=None).tolist())
-
-
-
 spkt_PKC_pulses = []
 spkt_PV_pulses = []
 spkt_DYN_pulses = []
@@ -159,15 +147,15 @@ spkt_PV = merge_trains(spkt_Ab_PV, *spkt_PV_pulses)
 spkt_DYN = merge_trains(spkt_Ab_DYN, *spkt_DYN_pulses)
 
 
-spkt_C_DYN = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cfg.duration, seed_base= _seed*101)
-spkt_C_SOM = make_poisson_pop(rate=7, n_cells=NUM_C_FIBERS, t_start=0, t_stop=cfg.duration, seed_base= _seed*102)
-spkt_C_NK1 = make_poisson_pop(rate=7, n_cells=16, t_start=0, t_stop=cfg.duration, seed_base= _seed*103)
+spkt_C_DYN = make_poisson_pop(rate=7, n_cells=32, t_start=0, t_stop=cfg.duration, seed_base= _seed*101)
+spkt_C_SOM = make_poisson_pop(rate=7, n_cells=32, t_start=0, t_stop=cfg.duration, seed_base= _seed*102)
+spkt_C_NK1 = make_poisson_pop(rate=20, n_cells=16, t_start=0, t_stop=cfg.duration, seed_base= _seed*103)
 
 
 #netParams.popParams['Ab_PKC'] = {'cellModel': 'VecStim', 'numCells': 4, 'spkTimes': spkt_PKC}
 #netParams.popParams['Ab_PV'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_PV}
-#netParams.popParams['Ab_DYN'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_DYN}
-#netParams.popParams['C_PEP_DYN'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_DYN}
+ #netParams.popParams['Ab_DYN'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_DYN}
+#n0etParams.popParams['C_PEP_DYN'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_DYN}
 #netParams.popParams['C_PEP_SOM'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_SOM}
 netParams.popParams['C_PEP_NK1'] = {'cellModel': 'VecStim', 'numCells': 16, 'spkTimes': spkt_C_NK1}
 
