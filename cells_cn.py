@@ -70,7 +70,7 @@ PROcellRule = {
                            'iKCa': {'gbar': 0.0008, 'gk': 0.0}, # increased on 12/3/26 at 9:51pm to avoid runaway windup
                             'iCaAN': {'gbar': 3e-05}, # added on 12/3/26 at 9:24 pm to look for windup
                              'iNaP': {'gamma': 0.5,     # added on 12/7/26 at 9:56pm to try to get smoother F-I curve
-                                      'gnabar': 0.0001,
+                                     'gnabar': 0.0001,
                                       'vsh': -5.0,
                                       'vsm': -2.0,
                                       'vtraub': -55.0},

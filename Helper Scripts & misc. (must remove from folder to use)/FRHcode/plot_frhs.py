@@ -58,7 +58,7 @@ python3 plot_frhs.py --no-baseline \
     --autoscale --out medlock_vs_cn_frh.png
 
 python3 plot_frhs.py --no-baseline \
-    --trials /Users/fstern/Desktop/comp-neuro/data/SCS_10Hz_input/run*.json --trials-label 1-comp \
+    --trials /Users/fstern/Desktop/comp-neuro/data/run*.json --trials-label 1-comp \
         --autoscale --out medlock_vs_cn_frh.png
 
 python3 plot_frhs.py --no-baseline \

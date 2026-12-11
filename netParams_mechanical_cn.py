@@ -31,7 +31,7 @@ A_END = 1050
 PULSE_START = 11500   # ms, first pulse onset
 PULSE_END   = 13000   # ms, no pulse starts after this minus PULSE_WIDTH
 PULSE_WIDTH = 5       # ms, duration of each pulse
-PULSE_GAP   = 95      # ms, off time between pulses
+PULSE_GAP   = 195      # ms, off time between pulses
 PULSE_RATE  = 500     # Hz, Poisson rate during each pulse
 PERIOD = PULSE_WIDTH + PULSE_GAP   # 50 ms -> 20 Hz
 
@@ -149,21 +149,21 @@ spkt_DYN = merge_trains(spkt_Ab_DYN, *spkt_DYN_pulses)
 
 spkt_C_DYN = make_poisson_pop(rate=7, n_cells=32, t_start=0, t_stop=cfg.duration, seed_base= _seed*101)
 spkt_C_SOM = make_poisson_pop(rate=7, n_cells=32, t_start=0, t_stop=cfg.duration, seed_base= _seed*102)
-spkt_C_NK1 = make_poisson_pop(rate=20, n_cells=16, t_start=0, t_stop=cfg.duration, seed_base= _seed*103)
+spkt_C_NK1 = make_poisson_pop(rate=7, n_cells=16, t_start=0, t_stop=cfg.duration, seed_base= _seed*103)
 
 
-#netParams.popParams['Ab_PKC'] = {'cellModel': 'VecStim', 'numCells': 4, 'spkTimes': spkt_PKC}
-#netParams.popParams['Ab_PV'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_PV}
- #netParams.popParams['Ab_DYN'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_DYN}
-#n0etParams.popParams['C_PEP_DYN'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_DYN}
-#netParams.popParams['C_PEP_SOM'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_SOM}
+netParams.popParams['Ab_PKC'] = {'cellModel': 'VecStim', 'numCells': 4, 'spkTimes': spkt_PKC}
+netParams.popParams['Ab_PV'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_PV}
+netParams.popParams['Ab_DYN'] = {'cellModel': 'VecStim', 'numCells':4, 'spkTimes': spkt_DYN}
+netParams.popParams['C_PEP_DYN'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_DYN}
+netParams.popParams['C_PEP_SOM'] = {'cellModel': 'VecStim', 'numCells': NUM_C_FIBERS, 'spkTimes': spkt_C_SOM}
 netParams.popParams['C_PEP_NK1'] = {'cellModel': 'VecStim', 'numCells': 16, 'spkTimes': spkt_C_NK1}
 
-#netParams.popParams['PV'] = {'cellType': 'PV_IN', 'numCells': 1} # PV+ neurons (inhibitory)
-#netParams.popParams['PKC'] = {'cellType': 'EXdl', 'numCells': 1}
+netParams.popParams['PV'] = {'cellType': 'PV_IN', 'numCells': 1} # PV+ neurons (inhibitory)
+netParams.popParams['PKC'] = {'cellType': 'EXdl', 'numCells': 1}
 netParams.popParams['NK1'] = {'cellType': 'PRO', 'numCells': 1} # NK1+ neurons (projection)
-#netParams.popParams['DYN'] = {'cellType': 'IN', 'numCells': 1} # Central/DYN+ neurons (inhibitory)
-#netParams.popParams['SOM'] = {'cellType': 'EXdl', 'numCells': 1}
+netParams.popParams['DYN'] = {'cellType': 'IN', 'numCells': 1} # Central/DYN+ neurons (inhibitory)
+netParams.popParams['SOM'] = {'cellType': 'EXdl', 'numCells': 1}
 
 
 
